@@ -1,0 +1,822 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>آزمون</title>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --accent:#2563eb; --accent-d:#1d4ed8; --accent-bg:#eef4ff;
+  --ok:#15803d; --ok-bg:#eafaf0; --ok-line:#86d3a5;
+  --bad:#b91c1c; --bad-bg:#fdecea; --bad-line:#f0a9a3;
+  --warn:#b45309; --warn-bg:#fff7e6;
+  --r:16px; --shadow:0 10px 30px rgba(15,23,42,.07);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Vazirmatn,"IRANSans","IRANYekan","Segoe UI",Tahoma,system-ui,sans-serif;
+  font-size:16px; line-height:1.9;
+}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.card + .card{margin-top:16px}
+h1,h2,h3,p{margin:0}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.title{font-size:24px;font-weight:800;line-height:1.5;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:#334155}
+.chip b{color:var(--ink);font-weight:700}
+.field{margin-top:16px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.field .hint{font-size:12px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+  font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s
+}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.input.bad{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad-bg)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+  padding:11px 20px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  transition:transform .06s,background .15s,border-color .15s,opacity .15s;text-decoration:none
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.22)}
+.btn-primary:hover{background:var(--accent-d)}
+.btn-primary:disabled{background:#c7d2fe;box-shadow:none;cursor:not-allowed;opacity:.9}
+.btn-ghost{background:#fff;border-color:var(--line);color:#334155}
+.btn-ghost:hover{background:#f8fafc}
+.btn-lg{width:100%;padding:14px 20px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:0}
+.err:empty{display:none}
+.notice{
+  margin-top:18px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.8;
+  background:var(--warn-bg);color:#7c4a03;border:1px solid #f5d9a3
+}
+.notice.info{background:var(--accent-bg);color:#1e40af;border-color:#cddcff}
+.exam-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.exam-top .t{font-weight:800;font-size:15px;color:#0f172a}
+.timer{
+  margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;
+  background:#0f172a;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;
+  font-variant-numeric:tabular-nums;letter-spacing:.5px;font-size:17px
+}
+.timer.warn{background:var(--warn)}
+.timer.danger{background:var(--bad);animation:pulse 1s infinite}
+.timer small{font-weight:500;font-size:3px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+.prog{height:8px;background:#e8edf6;border-radius:99px;overflow:hidden;margin:4px 0 18px}
+.prog > i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:99px;transition:width .3s}
+.prog-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.q-no{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:2px 10px;font-size:13px;font-weight:800;margin-bottom:10px}
+.q-text{font-size:19px;font-weight:700;line-height:1.85;margin-bottom:18px;white-space:pre-wrap;word-break:break-word}
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--line);border-radius:14px;
+  padding:13px 14px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;
+  user-select:none
+}
+.opt:hover{border-color:#c3d3f0;background:#fbfdff}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .letter{
+  flex:0 0 30px;height:30px;border-radius:9px;background:#f1f5f9;color:#475569;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--line);margin-top:2px
+}
+.opt .txt{flex:1;font-size:15.5px;line-height:1.75;word-break:break-word}
+.opt.sel{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.opt.sel .letter{background:var(--accent);color:#fff;border-color:var(--accent)}
+.opt.locked{cursor:default;opacity:.85}
+.opt.locked:hover{border-color:var(--line);background:#fff}
+.opt.locked.sel:hover{border-color:var(--accent);background:var(--accent-bg)}
+.actionbar{display:flex;gap:10px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.actionbar .btn{flex:1}
+/* result */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.stat{border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;background:#fff}
+.stat .n{font-size:30px;font-weight:900;line-height:1.2}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stat.ok{background:var(--ok-bg);border-color:var(--ok-line)} .stat.ok .n{color:var(--ok)}
+.stat.bad{background:var(--bad-bg);border-color:var(--bad-line)} .stat.bad .n{color:var(--bad)}
+.stat.blank{background:#f8fafc} .stat.blank .n{color:#475569}
+.rev{margin-top:14px;border-top:1px solid var(--line);padding-top:16px}
+.rev-item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#fff;break-inside:avoid}
+.rev-q{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.rev-no{flex:0 0 26px;height:26px;border-radius:8px;background:#0f172a;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.rev-opts{margin-top:10px;display:grid;gap:6px}
+.ro{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border-radius:10px;border:1px solid transparent;font-size:14px}
+.ro .k{flex:0 0 22px;font-weight:800;color:#64748b;font-size:12.5px;text-align:center}
+.ro .v{flex:1;overflow-wrap:anywhere}
+.ro.pick{background:var(--accent-bg);border-color:#cddcff}
+.ro.correct{background:var(--ok-bg);border-color:var(--ok-line)}
+.ro.correct .k{color:var(--ok)}
+.ro.wrong{background:var(--bad-bg);border-color:var(--bad-line)}
+.ro.wrong .k{color:var(--bad)}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-inline-start:8px;white-space:nowrap;border:1px solid}
+.badge.ok{background:#dcfce7;color:#166534;border-color:#86efac}
+.badge.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.badge.mute{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.rules-box{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;padding:14px 16px}
+.rules-title{font-size:13.5px;font-weight:800;margin-bottom:6px}
+.rules{margin:0;padding-inline-start:20px;font-size:13.5px;line-height:2;color:#334155}
+.rules li{margin:2px 0}
+.rules li b{color:var(--ink)}
+.form-title{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:14.5px;font-weight:800}
+.form-title span{font-weight:400;font-size:12px;color:var(--muted);margin-inline-start:6px}
+.actions{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{flex:1 1 200px}
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50;backdrop-filter:blur(2px)}
+.modal{max-width:440px;width:100%;animation:pop .16s ease-out}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:8px}
+.modal p{font-size:14px;color:#475569;line-height:1.9}
+.modal .row{margin-top:18px}
+.modal .row .btn{flex:1}
+.toast{
+  position:fixed;inset-inline:0;bottom:20px;margin:auto;width:max-content;max-width:92%;
+  background:#0f172a;color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;
+  box-shadow:0 12px 30px rgba(15,23,42,.28);z-index:60;animation:up .2s ease-out
+}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#94a3b8;overflow-wrap:anywhere;line-height:1.9}
+.linkbtn{background:#fff;border:1px solid var(--line);color:#64748b;font:inherit;font-size:11.5px;line-height:1.8;cursor:pointer;padding:3px 10px;border-radius:999px;display:inline-block;white-space:nowrap;max-width:100%;overflow-wrap:anywhere}
+.linkbtn:hover{color:var(--accent);border-color:#cddcff;background:var(--accent-bg)}
+.verdicts{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.verdicts .mid{color:var(--muted);font-size:12px}
+.ans{margin-top:10px;display:grid;gap:6px}
+.ans .row2{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;font-size:14px}
+.ans .row2 .tag{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#475569;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-top:3px}
+.rev-item.is-ok{border-color:var(--ok-line);background:#fbfffd}
+.rev-item.is-bad{border-color:var(--bad-line);background:#fffbfa}
+.rev-item.is-blank{background:#fbfcfe}
+.kv.warn b{color:var(--warn)}
+.linkbtn:hover{color:var(--accent)}
+.small{font-size:13px;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:800}
+@media (max-width:520px){
+  .wrap{padding:14px 12px 60px}
+  .card{padding:16px;border-radius:14px}
+  .title{font-size:20px}
+  .q-text{font-size:17px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat.blank{grid-column:1/-1}
+  .timer{font-size:15px;padding:7px 12px}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .card{box-shadow:none;border-color:#cbd5e1}
+  .no-print,.foot,.actionbar{display:none!important}
+  .stat,.rev-item{break-inside:avoid}
+  .detail-card{display:none}
+  body.print-all .detail-card{display:block!important}
+  body.print-all .no-print{display:none!important}
+  body.print-all .detail-card .rev-item{break-inside:avoid}
+  .timer{border:1px solid #999;background:#fff!important;color:#000!important;animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function () {
+  "use strict";
+
+  var DATA = {"v":1,"id":"xmx5p64lddfgbk","title":"هدیه های آسمانی","durationSec":360,"resetCode":"1397","createdAt":"2026-12-02T05:40:34.369Z","questions":[{"text":"گزینه درست را انتخاب کنید :\nمریم خودنویسی پیدا کرده است، در صورتی می تواند از آن استفاده کند که :","options":["فقط برای خط کشی و رسم شکل از آن استفاده کند","صاحبش را پیدا کند و از او اجازه بگیرد","می تواند برای تزیین از آن استفاده کند","هر چیز که پیدا کنیم مال خودمان می شود پس اشکالی ندارد"],"answer":1},{"text":"گزینه درست را انتخاب کنید :\nاز کدام یک از وسایل زیر می توان بدون اجازه استفاده کرد ؟","options":["خودکار دوستم","پالتو زمستانی خواهرم","ماشین های شخصی دیگران","برای استفاده از هر چیزی اجازه لازم است"],"answer":3},{"text":"خداوند در آیه { وَیلٌ لِلمُطَفِّفین } به این گروه از مردم هشدار داده است :","options":["کم فروشان","نیکوکاران","مومنان","دروغگویان"],"answer":0},{"text":"کدامیک جزو اموال عمومی نیست ؟","options":["اتوبوس","خودکار روی زمین","نیمکت مدرسه","وسایل بازی پارک"],"answer":1},{"text":"در مقابل حفظ این دسته از وسایل همه مسئول هستند و می تواند از آنها بدون اجازه استفاده کرد :","options":["وسایل شخصی","تاکسی","کافی شاپ","وسایل عمومی"],"answer":3},{"text":"انجام کدام کار حرام است ؟","options":["از آب رودی که در کوه جاری است بنوشیم","نشستن بر روی وسال پارک","استفاده شخصی از ظرفی که در آن نذری برایمان آورده اند","استفاده از اتوبوس همگانی"],"answer":2}]};
+  var QS = (DATA && Array.isArray(DATA.questions)) ? DATA.questions : [];
+  var TOTAL = QS.length;
+  var LIMIT_MS = Math.max(0, Number(DATA && DATA.durationSec) || 0) * 1000;
+  var KEY = "examhub:exam:" + (DATA && DATA.id ? DATA.id : "default");
+  var RESET_CODE = String((DATA && DATA.resetCode) || "");
+  var LETTERS = ["الف", "ب", "ج", "د", "هـ", "و", "ز", "ح", "ط", "ی"];
+
+  var app = document.getElementById("app");
+  var canStore = probeStorage();
+  var store = load();
+  var S = null, timerId = null, busy = false;
+  var lastRun = null; // current attempt snapshot, kept so the report can be reopened
+
+  /* ---------------- helpers ---------------- */
+  function fa(n) {
+    try { return Number(n).toLocaleString("fa-IR"); } catch (e) { return String(n); }
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function faDigits(str) {
+    return String(str).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; });
+  }
+  function mk(tag, attrs, kids) {
+    var n = document.createElement(tag), k, v;
+    if (attrs) {
+      for (k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") n.className = v;
+        else if (k === "text") n.textContent = v;
+        else if (k === "html") n.innerHTML = v;
+        else if (k.length > 2 && k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, v === true ? "" : v);
+      }
+    }
+    if (kids) {
+      (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+        if (c === null || c === undefined || c === false) return;
+        n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      });
+    }
+    return n;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function $(id) { return document.getElementById(id); }
+
+  function probeStorage() {
+    try {
+      var k = "__probe__" + Math.random();
+      localStorage.setItem(k, "1");
+      localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return { records: [], progress: null };
+      var o = JSON.parse(raw);
+      return { records: Array.isArray(o.records) ? o.records : [], progress: o.progress || null };
+    } catch (e) { return { records: [], progress: null }; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function normName(str) {
+    return String(str || "")
+      .replace(/[\u064A\u0649]/g, "\u06CC")
+      .replace(/\u0643/g, "\u06A9")
+      .replace(/[\u200c\u200e\u200f\u00a0]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+  function uniqKeys(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (k) {
+      k = normName(k);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      out.push(k);
+    });
+    return out;
+  }
+  function keysOf(obj) {
+    if (!obj) return [];
+    if (Array.isArray(obj.keys) && obj.keys.length) return uniqKeys(obj.keys);
+    return uniqKeys([obj.nk || normName(obj.name), obj.ck || normName(obj.cls)]);
+  }
+
+  function toast(msg, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = mk("div", { class: "toast no-print", text: msg });
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, ms || 3200);
+  }
+  function openModal(opts) {
+    var overlay = mk("div", { class: "overlay no-print" });
+    function close() { if (overlay.parentNode) overlay.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    var box = mk("div", { class: "modal card" }, [
+      mk("h3", { text: opts.title }),
+      mk("p", { text: opts.body || "" }),
+      opts.extra || null,
+      mk("div", { class: "row" }, [
+        mk("button", { class: "btn btn-ghost", type: "button", text: opts.cancelText || "انصراف", onclick: close }),
+        mk("button", {
+          class: "btn " + (opts.danger ? "btn-primary" : "btn-primary"), type: "button", text: opts.confirmText || "تأیید",
+          onclick: function () { close(); if (opts.onConfirm) opts.onConfirm(); }
+        })
+      ])
+    ]);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown", onKey);
+    return close;
+  }
+
+  /* ---------------- scoring ---------------- */
+  function tally(answers) {
+    var c = 0, w = 0, b = 0, detail = [];
+    for (var i = 0; i < TOTAL; i++) {
+      var a = (answers && typeof answers[i] === "number") ? answers[i] : null;
+      var correct = Number(QS[i].answer);
+      var ok = a !== null && a === correct;
+      if (a === null) b++; else if (ok) c++; else w++;
+      detail.push({ picked: a, correct: correct, ok: ok });
+    }
+    return { correct: c, wrong: w, blank: b, total: TOTAL, detail: detail };
+  }
+  function blankAnswers() {
+    var arr = [];
+    for (var i = 0; i < TOTAL; i++) arr.push(null);
+    return arr;
+  }
+
+  /* ---------------- screens ---------------- */
+  function headerChips(extra) {
+    var chips = [
+      mk("span", { class: "chip" }, ["تعداد سوال: ", mk("b", { text: fa(TOTAL) })]),
+      mk("span", { class: "chip" }, [
+        "زمان: ",
+        mk("b", { text: LIMIT_MS > 0 ? fa(Math.round(LIMIT_MS / 60000)) + " دقیقه" : "بدون محدودیت" })
+      ])
+    ];
+    (extra || []).forEach(function (x) { chips.push(x); });
+    return mk("div", { class: "chips" }, chips);
+  }
+
+  function renderStart() {
+    clear(app);
+    var nameInput = mk("input", { class: "input", type: "text", id: "in-name", placeholder: "مثال: زهرا محمدی", autocomplete: "off", maxlength: "60" });
+    var clsInput = mk("input", { class: "input", type: "text", id: "in-class", placeholder: "مثال: دهم تجربی - الف", autocomplete: "off", maxlength: "60" });
+    var errBox = mk("div", { class: "err", id: "err" });
+
+    function submit() {
+      var name = nameInput.value.trim(), cls = clsInput.value.trim();
+      nameInput.classList.remove("bad"); clsInput.classList.remove("bad");
+      var problems = [];
+      if (name.length < 2) { nameInput.classList.add("bad"); problems.push("نام امتحان‌دهنده را کامل وارد کنید (حداقل ۲ حرف)."); }
+      if (cls.length < 1) { clsInput.classList.add("bad"); problems.push("نام کلاس را وارد کنید."); }
+      if (problems.length) {
+        errBox.textContent = problems[0];
+        (name.length < 2 ? nameInput : clsInput).focus();
+        return;
+      }
+      errBox.textContent = "";
+
+      var nk = normName(name), ck = normName(cls);
+
+      // this exam file can be started only ONCE on this browser/device,
+      // no matter what was typed in the name / class boxes
+      if (store.records.length) { renderLocked(store.records[0], cls, null, "device"); return; }
+      if (store.progress) { renderLocked(null, cls, store.progress, "inprogress"); return; }
+
+      var now = Date.now();
+      S = {
+        name: name, cls: cls, nk: nk, ck: ck,
+        keys: [nk, ck],
+        startedAt: now, deadline: LIMIT_MS > 0 ? now + LIMIT_MS : 0,
+        idx: 0, answers: blankAnswers(), picked: null, locked: false
+      };
+      lastRun = S;
+      saveProgress();
+      startTimer();
+      renderExam();
+      window.scrollTo(0, 0);
+    }
+
+    nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clsInput.focus(); } });
+    clsInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+
+    var rules = mk("ul", { class: "rules" }, [
+      mk("li", {}, [
+        "این فایل آزمون ", mk("b", { text: "فقط یک‌بار روی این دستگاه" }), " قابل شروع است: هر چیزی که در کادر نام و نام خانوادگی و نام کلاس تایپ شود و یک‌بار «شروع آزمون» زده شود، دستگاه قفل می‌شود و دیگر (با هیچ نام و کلاسی) شروع دوباره ممکن نیست."
+      ]),
+      LIMIT_MS > 0
+        ? mk("li", {}, [
+          "زمان کل آزمون ", mk("b", { text: fa(Math.round(LIMIT_MS / 60000)) + " دقیقه" }), " است و ",
+          mk("b", { text: "با زدن دکمهٔ «شروع آزمون»" }), " شمارش معکوس آغاز می‌شود. با پایان زمان، آزمون خودکار تمام می‌شود."
+        ])
+        : mk("li", { text: "این آزمون محدودیت زمانی ندارد." }),
+      mk("li", {}, [
+        "تعداد سوال‌ها ", mk("b", { text: fa(TOTAL) }), " و هر سوال ", mk("b", { text: "چهار گزینه" }), " دارد."
+      ]),
+      mk("li", { text: "سوال‌ها یکی‌یکی نمایش داده می‌شوند و دکمهٔ بازگشت به سوال قبلی وجود ندارد." }),
+      mk("li", {}, [
+        "با انتخاب گزینه و زدن دکمهٔ ", mk("b", { text: "«ثبت پاسخ»" }), " پاسخ قطعی می‌شود و ",
+        mk("b", { text: "امکان تغییر آن وجود ندارد" }), "؛ برای همین پیش از ثبت، انتخاب خود را بررسی کنید."
+      ]),
+      mk("li", { text: "تا پایان آزمون هیچ پاسخی نشان داده نمی‌شود؛ نه پاسخ درست و نه درستی پاسخ‌های شما." }),
+      mk("li", { text: "در پایان آزمون فقط تعداد پاسخ‌های صحیح، غلط و بی‌پاسخ (سفید) به‌عنوان کارنامه نشان داده می‌شود و سپس پاسخ درست همهٔ سوال‌ها روی صفحه نمایش داده می‌شود." }),
+      canStore && store.progress
+        ? mk("li", { text: "یک آزمون نیمه‌تمام روی این دستگاه وجود دارد؛ با وارد کردن همان نام و کلاس، همان آزمون ادامه داده می‌شود." })
+        : null,
+      !canStore
+        ? mk("li", { text: "حافظهٔ این مرورگر در دسترس نیست؛ نتیجه ذخیره نمی‌شود و قفل یک‌بارمصرف اعمال نمی‌شود. فایل را مستقیم در مرورگر باز کنید." })
+        : null
+    ]);
+
+    app.appendChild(mk("div", { class: "card" }, [
+      mk("div", { class: "brand" }, [mk("span", { class: "dot" }), "آزمون آنلاین"]),
+      mk("h1", { class: "title", text: DATA.title || "آزمون" }),
+      mk("p", { class: "sub", text: "لطفاً پیش از شروع، توضیحات زیر را بخوانید." }),
+      headerChips(),
+      mk("div", { class: "rules-box" }, [
+        mk("div", { class: "rules-title", text: "مقررات و توضیحات آزمون" }),
+        rules
+      ]),
+      mk("div", { class: "form-title" }, ["مشخصات امتحان‌دهنده ", mk("span", { text: "(اجباری)" })]),
+      mk("div", { class: "field" }, [
+        mk("label", { for: "in-name", text: "نام و نام خانوادگی" }),
+        nameInput,
+        mk("div", { class: "small", style: "margin-top:5px;font-size:12px", text: "دقت کنید: این فایل آزمون روی این دستگاه فقط یک‌بار قابل استفاده است؛ پس از زدن «شروع آزمون»، دوباره باز نمی‌شود." })
+      ]),
+      mk("div", { class: "field" }, [
+        mk("label", { for: "in-class", text: "نام کلاس" }),
+        clsInput
+      ]),
+      errBox,
+      mk("div", { class: "actions" }, [
+        mk("button", { class: "btn btn-primary btn-lg", type: "button", text: "شروع آزمون", onclick: submit })
+      ]),
+      (canStore && store.records.length) ? mk("div", { style: "margin-top:14px;text-align:center" }, [
+        mk("button", {
+          class: "linkbtn", type: "button",
+          text: "مشاهدهٔ آخرین کارنامهٔ ثبت‌شده روی این دستگاه",
+          onclick: function () {
+            var last = store.records[store.records.length - 1];
+            renderResult(last, last.reason || "done");
+          }
+        })
+      ]) : null
+    ]));
+
+    app.appendChild(footer(true));
+  }
+
+  function resetFlow() {
+    var codeInput = mk("input", {
+      class: "input", type: "text", placeholder: "کد بازنشانی", autocomplete: "off",
+      style: "margin-top:10px"
+    });
+    openModal({
+      title: "بازنشانی سوابق روی این دستگاه",
+      body: "برای پاک کردن همهٔ سوابق شرکت‌کنندگان روی این مرورگر، کد بازنشانی آزمون را وارد کنید. با این کار همهٔ افراد می‌توانند دوباره شرکت کنند.",
+      extra: codeInput,
+      confirmText: "ادامه",
+      onConfirm: function () {
+        if (!RESET_CODE) { toast("برای این آزمون کد بازنشانی تعریف نشده است."); return; }
+        if (normName(codeInput.value) !== normName(RESET_CODE)) {
+          toast("کد بازنشانی درست نیست.");
+          resetFlow();
+          return;
+        }
+        openModal({
+          title: "مطمئن هستید؟",
+          body: "همهٔ سوابق و آزمون نیمه‌تمام روی این دستگاه پاک می‌شود. این کار برگشت‌پذیر نیست.",
+          confirmText: "بله، پاک کن",
+          onConfirm: function () {
+            store = { records: [], progress: null };
+            save();
+            S = null; stopTimer();
+            renderStart();
+            toast("سوابق پاک شد.");
+          }
+        });
+      }
+    });
+    setTimeout(function () { try { codeInput.focus(); } catch (e) {} }, 30);
+  }
+
+  function footer(withReset) {
+    return mk("div", { class: "foot no-print" }, [
+      mk("div", { text: "این آزمون یک‌بارمصرف است" }),
+      withReset ? mk("div", { style: "margin-top:2px" }, [
+        mk("button", {
+          class: "linkbtn", type: "button", text: "بازنشانی سوابق (ویژهٔ دبیر)",
+          onclick: resetFlow
+        })
+      ]) : null
+    ]);
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (!LIMIT_MS) return;
+    timerId = setInterval(function () {
+      if (!S) { stopTimer(); return; }
+      if (Date.now() >= S.deadline) { finish("time"); return; }
+      paintTimer();
+    }, 300);
+    paintTimer();
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function paintTimer() {
+    var box = $("timer");
+    if (!box || !S) return;
+    if (!LIMIT_MS) { box.textContent = "بدون محدودیت"; return; }
+    var left = Math.max(0, S.deadline - Date.now());
+    var totalSec = Math.ceil(left / 1000);
+    var m = Math.floor(totalSec / 60), s = totalSec % 60;
+    box.textContent = faDigits(pad2(m) + ":" + pad2(s));
+    box.className = "timer" + (totalSec <= 30 ? " danger" : (totalSec <= 120 ? " warn" : ""));
+    box.title = "زمان باقی‌مانده";
+  }
+
+  function saveProgress() {
+    if (!S) return;
+    store.progress = {
+      name: S.name, cls: S.cls, nk: S.nk, ck: S.ck, keys: uniqKeys(S.keys || [S.nk, S.ck]),
+      startedAt: S.startedAt, deadline: S.deadline,
+      idx: S.idx, answers: S.answers
+    };
+    save();
+  }
+
+  function renderExam() {
+    clear(app);
+    var q = QS[S.idx];
+    if (!q) { finish("done"); return; }
+
+    var top = mk("div", { class: "exam-top" }, [
+      mk("span", { class: "t", text: DATA.title || "آزمون" }),
+      mk("span", { class: "timer", id: "timer", text: LIMIT_MS ? "--:--" : "بدون محدودیت" })
+    ]);
+
+    var pct = Math.round((S.idx / TOTAL) * 100);
+    var progLabel = mk("div", { class: "prog-label" }, [
+      mk("span", { text: "سوال " + fa(S.idx + 1) + " از " + fa(TOTAL) }),
+      mk("span", { text: S.name + " — " + S.cls })
+    ]);
+    var prog = mk("div", { class: "prog" }, [mk("i", { style: "width:" + pct + "%" })]);
+
+    var opts = mk("div", { class: "opts" });
+    (q.options || []).forEach(function (optText, i) {
+      var input = mk("input", {
+        type: "radio", name: "opt", value: String(i), id: "opt-" + i,
+        onchange: function () { if (!S.locked) { S.picked = i; syncSelection(); } }
+      });
+      var label = mk("label", { class: "opt", for: "opt-" + i }, [
+        input,
+        mk("span", { class: "letter", text: LETTERS[i] || String(i + 1) }),
+        mk("span", { class: "txt", text: optText })
+      ]);
+      opts.appendChild(label);
+    });
+
+    var nextBtn = mk("button", {
+      class: "btn btn-primary", type: "button",
+      text: (S.idx === TOTAL - 1) ? "ثبت پاسخ و پایان آزمون" : "ثبت پاسخ و سوال بعد",
+      disabled: true
+    });
+
+    function syncSelection() {
+      var labels = opts.querySelectorAll(".opt");
+      for (var i = 0; i < labels.length; i++) labels[i].classList.toggle("sel", S.picked === i);
+      nextBtn.disabled = (S.picked === null || S.picked === undefined || S.locked);
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (S.picked === null || S.picked === undefined || busy) return;
+      commitAnswer(S.picked);
+    });
+
+    var bar = mk("div", { class: "actionbar" }, [nextBtn]);
+
+    app.appendChild(mk("div", { class: "card" }, [
+      top, progLabel, prog,
+      mk("div", { class: "q-no", text: "سوال " + fa(S.idx + 1) }),
+      mk("div", { class: "q-text", text: q.text }),
+      opts,
+      bar
+    ]));
+    app.appendChild(footer(false));
+    syncSelection();
+    paintTimer();
+  }
+
+  function commitAnswer(picked) {
+    if (busy) return;
+    busy = true;
+    S.answers[S.idx] = picked;
+    S.locked = true;
+    var nextIdx = S.idx + 1;
+    if (nextIdx >= TOTAL) {
+      S.idx = nextIdx;
+      saveProgress();
+      busy = false;
+      finish("done");
+      return;
+    }
+    S.idx = nextIdx;
+    S.picked = null;
+    S.locked = false;
+    saveProgress();
+    busy = false;
+    renderExam();
+    window.scrollTo(0, 0);
+  }
+
+  function finish(reason, snap) {
+    var src = snap || S;
+    if (!src || !src.answers) { renderStart(); return; }
+    stopTimer();
+    var res = tally(src.answers);
+    var endAt = Date.now();
+    if (src.deadline && endAt > src.deadline) endAt = src.deadline;
+    var rec = {
+      name: src.name, cls: src.cls, nk: src.nk, ck: src.ck,
+      keys: uniqKeys([src.nk || normName(src.name), src.ck || normName(src.cls)]),
+      at: Date.now(), startedAt: src.startedAt,
+      correct: res.correct, wrong: res.wrong, blank: res.blank, total: res.total,
+      usedMs: src.startedAt ? Math.max(0, endAt - src.startedAt) : 0,
+      detail: res.detail, reason: reason
+    };
+    store.records.push(rec);
+    store.progress = null;
+    save();
+    lastRun = null;
+    S = null;
+    renderResult(rec, reason);
+    window.scrollTo(0, 0);
+  }
+
+  function renderResult(rec, reason) {
+    clear(app);
+    var msg = "";
+    if (rec.correct === rec.total) msg = "همهٔ پاسخ‌ها درست بود. عالی!";
+    else if (rec.correct >= Math.ceil(rec.total * 0.7)) msg = "نتیجهٔ خوبی گرفتی.";
+    else if (rec.correct >= Math.ceil(rec.total * 0.4)) msg = "نتیجه متوسط است؛ پاسخنامه را ببین.";
+    else msg = "نیاز به مرور بیشتر داری.";
+
+    var stats = mk("div", { class: "stats" }, [
+      mk("div", { class: "stat ok" }, [mk("div", { class: "n", text: fa(rec.correct) }), mk("div", { class: "l", text: "پاسخ صحیح" })]),
+      mk("div", { class: "stat bad" }, [mk("div", { class: "n", text: fa(rec.wrong) }), mk("div", { class: "l", text: "پاسخ غلط" })]),
+      mk("div", { class: "stat blank" }, [mk("div", { class: "n", text: fa(rec.blank) }), mk("div", { class: "l", text: "بدون پاسخ (سفید)" })])
+    ]);
+
+    var head = mk("div", { class: "card" }, [
+      mk("div", { class: "brand" }, [mk("span", { class: "dot" }), "کارنامهٔ آزمون"]),
+      mk("h1", { class: "title", text: DATA.title || "آزمون" }),
+      mk("p", { class: "sub", text: msg }),
+      mk("div", { style: "margin-top:14px" }, [
+        mk("div", { class: "kv" }, [mk("span", { text: "نام امتحان‌دهنده" }), mk("b", { text: rec.name })]),
+        mk("div", { class: "kv" }, [mk("span", { text: "کلاس" }), mk("b", { text: rec.cls })]),
+        mk("div", { class: "kv" }, [mk("span", { text: "تعداد سوال" }), mk("b", { text: fa(rec.total) })]),
+        mk("div", { class: "kv" }, [mk("span", { text: "زمان صرف‌شده" }), mk("b", { text: usedText(rec) })])
+      ]),
+      stats,
+      ((rec.detail || []).every(function (d) { return d.picked === null; }))
+        ? mk("div", { class: "notice" }, "برای این مشخصات هیچ پاسخی ثبت نشده است. اگر خودتان آزمون را پاسخ داده‌اید، احتمالاً همین نام یا کلاس قبلاً یک‌بار استفاده شده و کارنامهٔ ثبت‌شده در همان جای دیگری نمایش داده می‌شود.")
+        : null,
+      reason === "time" ? mk("div", { class: "notice" }, "زمان آزمون به پایان رسید و پاسخ‌های ثبت‌شده ارزیابی شدند.") : null,
+      reason === "expired" ? mk("div", { class: "notice" }, "زمان آزمون در حالی که صفحه بسته بود به پایان رسیده بود؛ پاسخ‌های ثبت‌شده تا همان لحظه ارزیابی شدند.") : null,
+      mk("div", { class: "actionbar no-print" }, [
+        mk("button", {
+          class: "btn btn-ghost", type: "button", text: "چاپ کارنامه (فقط تعداد)",
+          onclick: function () { document.body.classList.remove("print-all"); window.print(); }
+        }),
+        mk("button", {
+          class: "btn btn-ghost", type: "button", text: "چاپ با جزئیات پاسخ‌ها",
+          onclick: function () { document.body.classList.add("print-all"); window.print(); }
+        })
+      ])
+    ]);
+
+    app.appendChild(head);
+    app.appendChild(renderDetail(rec, {}));
+    app.appendChild(mk("div", { class: "foot no-print" }, "این آزمون یک‌بارمصرف بود؛ این فایل روی این دستگاه دیگر قابل شروع نیست."));
+  }
+
+
+  // answer sheet: exactly like the reference — four rows per question,
+  // green row = correct answer, red row = what the student picked
+  function renderDetail(rec, opts) {
+    opts = opts || {};
+    var body = mk("div", { class: "rev" }, (rec.detail || []).map(function (d, i) {
+      var q = QS[i] || { text: "—", options: [] };
+      var rows = (q.options || []).map(function (t, oi) {
+        var c = "ro";
+        if (oi === d.correct) c += " correct";
+        else if (d.picked === oi) c += " wrong";
+        return mk("div", { class: c }, [
+          mk("span", { class: "k", text: LETTERS[oi] || String(oi + 1) }),
+          mk("span", { class: "v", text: t }),
+          oi === d.correct ? mk("span", { class: "badge ok", text: "✓ پاسخ درست" }) : null,
+          (oi === d.picked && oi !== d.correct) ? mk("span", { class: "badge bad", text: "پاسخ شما" }) : null
+        ]);
+      });
+
+      return mk("div", { class: "rev-item" }, [
+        mk("div", { class: "rev-q" }, [
+          mk("span", { class: "rev-no", text: fa(i + 1) }),
+          mk("span", { style: "flex:1", text: q.text })
+        ]),
+        d.picked === null ? mk("div", { style: "margin-top:8px" }, [mk("span", { class: "badge mute", text: "بدون پاسخ" })]) : null,
+        mk("div", { class: "rev-opts", style: "margin-top:10px" }, rows)
+      ]);
+    }));
+
+    return mk("div", { class: "card detail-card", style: "margin-top:16px" }, [
+      mk("h2", { style: "font-size:16px;font-weight:800", text: opts.title || "پاسخ‌نامه و پاسخ درست" }),
+      mk("p", { class: "sub", text: opts.sub || "پاسخ درست هر سوال با رنگ سبز مشخص شده است." }),
+      body
+    ]);
+  }
+
+  function usedText(rec) {
+    var ms = rec.usedMs || 0;
+    if (LIMIT_MS <= 0) {
+      var s = Math.round(ms / 1000);
+      return faDigits(pad2(Math.floor(s / 60)) + ":" + pad2(s % 60));
+    }
+    var sec = Math.round(ms / 1000);
+    var mm = Math.floor(sec / 60), ss = sec % 60;
+    return fa(mm) + " دقیقه و " + fa(ss) + " ثانیه";
+  }
+
+  function renderLocked(rec, triedCls, progress, why) {
+    clear(app);
+    var rows = [];
+    if (rec) {
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "پاسخ صحیح" }), mk("b", { text: fa(rec.correct) + " از " + fa(rec.total) })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "پاسخ غلط" }), mk("b", { text: fa(rec.wrong) })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "بدون پاسخ (سفید)" }), mk("b", { text: fa(rec.blank) })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "نام ثبت‌شده" }), mk("b", { text: rec.name })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "کلاس ثبت‌شده" }), mk("b", { text: rec.cls })]));
+    } else if (progress) {
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "وضعیت" }), mk("b", { text: "آزمون نیمه‌تمام" })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "نام" }), mk("b", { text: progress.name })]));
+      rows.push(mk("div", { class: "kv" }, [mk("span", { text: "کلاس" }), mk("b", { text: progress.cls })]));
+    }
+
+    var title = "این آزمون قبلاً روی این دستگاه شروع شده است";
+    var sub;
+    if (why === "inprogress") {
+      title = "این آزمون روی این دستگاه در حال انجام است";
+      sub = "این فایل آزمون فقط یک‌بار روی این مرورگر قابل شروع است. برای ادامهٔ آزمون نیمه‌تمام، همان مروگر را باز نگه دارید و صفحه را دوباره بارگذاری کنید.";
+    } else {
+      sub = "این فایل آزمون، دستگاه را قفل کرده است: هر چیزی که یک‌بار در کادرها تایپ و «شروع آزمون» زده شود، دیگر اجازهٔ شروع دوباره نمی‌دهد — نه با نام دیگر، نه با کلاس دیگر. برای شرکت دوباره باید فایل آزمون جدید ساخته شود یا دبیر با کد بازنشانی این دستگاه را آزاد کند.";
+    }
+
+    app.appendChild(mk("div", { class: "card" }, [
+      mk("div", { class: "brand" }, [mk("span", { class: "dot" }), "آزمون آنلاین"]),
+      mk("h1", { class: "title", text: title }),
+      mk("p", { class: "sub", text: sub }),
+      mk("div", { style: "margin-top:16px" }, rows),
+      mk("div", { class: "notice" }, "راه‌های آزادکردن این دستگاه: ۱) ساخت فایل آزمون جدید از پنل سازنده، ۲) وارد کردن کد بازنشانی دبیر در همین صفحه (لینک پایین صفحه)."),
+      mk("div", { class: "actionbar no-print" }, [
+        rec ? mk("button", {
+          class: "btn btn-ghost", type: "button", text: "مشاهدهٔ کارنامه",
+          onclick: function () { renderResult(rec, rec.reason || "done"); }
+        }) : null,
+        mk("button", { class: "btn btn-ghost", type: "button", text: "بازگشت", onclick: renderStart })
+      ])
+    ]));
+    app.appendChild(footer(true));
+  }
+
+  function renderBroken() {
+    clear(app);
+    app.appendChild(mk("div", { class: "card" }, [
+      mk("h1", { class: "title", text: "آزمون خالی است" }),
+      mk("p", { class: "sub", text: "هیچ سوالی در این فایل تعریف نشده است. با سازندهٔ آزمون یک فایل جدید بسازید." })
+    ]));
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    document.title = (DATA && DATA.title) ? DATA.title : "آزمون";
+    if (!TOTAL) { renderBroken(); return; }
+
+    var p = store.progress;
+    // an unfinished attempt is resumed first (refresh / closed tab)
+    if (p && Array.isArray(p.answers)) {
+      var ans = blankAnswers();
+      for (var i = 0; i < Math.min(ans.length, p.answers.length); i++) {
+        ans[i] = (typeof p.answers[i] === "number") ? p.answers[i] : null;
+      }
+      S = {
+        name: p.name || "", cls: p.cls || "", nk: p.nk || normName(p.name), ck: p.ck || normName(p.cls),
+        keys: p.keys || [p.nk || normName(p.name), p.ck || normName(p.cls)],
+        startedAt: p.startedAt || Date.now(), deadline: p.deadline || 0,
+        idx: Math.min(Number(p.idx) || 0, TOTAL), answers: ans, picked: null, locked: false
+      };
+      lastRun = S;
+      if (S.deadline && Date.now() >= S.deadline) { S = null; finish("expired", p); return; }
+      if (S.idx >= TOTAL) { S = null; finish("done", p); return; }
+      startTimer();
+      renderExam();
+      toast("آزمون نیمه‌تمام شما بازیابی شد.");
+      return;
+    }
+    renderStart();
+  }
+
+  window.addEventListener("beforeunload", function (e) {
+    if (S) { e.preventDefault(); e.returnValue = ""; return ""; }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
