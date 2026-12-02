@@ -2,6 +2,12 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="آزمون">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="google" content="notranslate">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>آزمون</title>
@@ -37,7 +43,7 @@ h1,h2,h3,p{margin:0}
 .field .hint{font-size:12px;color:var(--muted);font-weight:400;margin-inline-start:6px}
 .input{
   width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
-  font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s
+  font:inherit;font-size:16px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s
 }
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
 .input.bad{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad-bg)}
@@ -187,12 +193,13 @@ h1,h2,h3,p{margin:0}
 </style>
 </head>
 <body>
+<noscript><div style="font-family:Tahoma,sans-serif;direction:rtl;background:#fff7e6;border:1px solid #f5d9a3;color:#7c4a03;padding:14px 16px;margin:14px;border-radius:12px;line-height:1.9">برای دیدن آزمون باید فایل در مرورگر باز شود. اگر این پیام را می‌بینید، فایل با برنامهٔ دیگری (پیام‌رسان یا نمایشگر متن) باز شده است؛ فایل را ذخیره کنید و با Safari یا Chrome باز کنید.</div></noscript>
 <div class="wrap" id="app"></div>
 <script>
 (function () {
   "use strict";
 
-  var DATA = {"v":1,"id":"xmx5p64lddfgbk","title":"هدیه های آسمانی","durationSec":360,"resetCode":"1397","createdAt":"2026-12-02T05:40:34.369Z","questions":[{"text":"گزینه درست را انتخاب کنید :\nمریم خودنویسی پیدا کرده است، در صورتی می تواند از آن استفاده کند که :","options":["فقط برای خط کشی و رسم شکل از آن استفاده کند","صاحبش را پیدا کند و از او اجازه بگیرد","می تواند برای تزیین از آن استفاده کند","هر چیز که پیدا کنیم مال خودمان می شود پس اشکالی ندارد"],"answer":1},{"text":"گزینه درست را انتخاب کنید :\nاز کدام یک از وسایل زیر می توان بدون اجازه استفاده کرد ؟","options":["خودکار دوستم","پالتو زمستانی خواهرم","ماشین های شخصی دیگران","برای استفاده از هر چیزی اجازه لازم است"],"answer":3},{"text":"خداوند در آیه { وَیلٌ لِلمُطَفِّفین } به این گروه از مردم هشدار داده است :","options":["کم فروشان","نیکوکاران","مومنان","دروغگویان"],"answer":0},{"text":"کدامیک جزو اموال عمومی نیست ؟","options":["اتوبوس","خودکار روی زمین","نیمکت مدرسه","وسایل بازی پارک"],"answer":1},{"text":"در مقابل حفظ این دسته از وسایل همه مسئول هستند و می تواند از آنها بدون اجازه استفاده کرد :","options":["وسایل شخصی","تاکسی","کافی شاپ","وسایل عمومی"],"answer":3},{"text":"انجام کدام کار حرام است ؟","options":["از آب رودی که در کوه جاری است بنوشیم","نشستن بر روی وسال پارک","استفاده شخصی از ظرفی که در آن نذری برایمان آورده اند","استفاده از اتوبوس همگانی"],"answer":2}]};
+  var DATA = {"v":1,"id":"xmx5u9iwev8rhd","title":"هدیه های آسمانی","durationSec":360,"resetCode":"1397","createdAt":"2026-12-02T08:03:10.958Z","questions":[{"text":"گزینه درست را انتخاب کنید :\nمریم خودنویسی پیدا کرده است، در صورتی می تواند از آن استفاده کند که :","options":["فقط برای خط کشی و رسم شکل از آن استفاده کند","صاحبش را پیدا کند و از او اجازه بگیرد","می تواند برای تزیین از آن استفاده کند","هر چیز که پیدا کنیم مال خودمان می شود پس اشکالی ندارد"],"answer":1},{"text":"گزینه درست را انتخاب کنید :\nاز کدام یک از وسایل زیر می توان بدون اجازه استفاده کرد ؟","options":["خودکار دوستم","پالتو زمستانی خواهرم","ماشین های شخصی دیگران","برای استفاده از هر چیزی اجازه لازم است"],"answer":3},{"text":"خداوند در آیه { وَیلٌ لِلمُطَفِّفین } به این گروه از مردم هشدار داده است :","options":["کم فروشان","نیکوکاران","مومنان","دروغگویان"],"answer":0},{"text":"کدامیک جزو اموال عمومی نیست ؟","options":["اتوبوس","خودکار روی زمین","نیمکت مدرسه","وسایل بازی پارک"],"answer":1},{"text":"در مقابل حفظ این دسته از وسایل همه مسئول هستند و می تواند از آنها بدون اجازه استفاده کرد :","options":["وسایل شخصی","تاکسی","کافی شاپ","وسایل عمومی"],"answer":3},{"text":"انجام کدام کار حرام است ؟","options":["از آب رودی که در کوه جاری است بنوشیم","نشستن بر روی وسال پارک","استفاده شخصی از ظرفی که در آن نذری برایمان آورده اند","استفاده از اتوبوس همگانی"],"answer":2}]};
   var QS = (DATA && Array.isArray(DATA.questions)) ? DATA.questions : [];
   var TOTAL = QS.length;
   var LIMIT_MS = Math.max(0, Number(DATA && DATA.durationSec) || 0) * 1000;
@@ -205,6 +212,8 @@ h1,h2,h3,p{margin:0}
   var store = load();
   var S = null, timerId = null, busy = false;
   var lastRun = null; // current attempt snapshot, kept so the report can be reopened
+  var lastView = null; // { type:"report"|"locked", rec, reason } — restored after a reload
+  var VIEW_KEY = "examhub:view:" + (DATA && DATA.id ? DATA.id : "default");
 
   /* ---------------- helpers ---------------- */
   function fa(n) {
@@ -236,7 +245,7 @@ h1,h2,h3,p{margin:0}
     }
     return n;
   }
-  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); lastView = null; }
   function $(id) { return document.getElementById(id); }
 
   function probeStorage() {
@@ -343,8 +352,31 @@ h1,h2,h3,p{margin:0}
     return mk("div", { class: "chips" }, chips);
   }
 
+  function forgetView() {
+    try { localStorage.removeItem(VIEW_KEY); } catch (e) {}
+  }
+  function rememberView() {
+    try {
+      if (!lastView) { localStorage.removeItem(VIEW_KEY); return; }
+      localStorage.setItem(VIEW_KEY, JSON.stringify({
+        type: lastView.type,
+        reason: lastView.reason || "",
+        rec: lastView.rec || null
+      }));
+    } catch (e) { /* storage full/blocked: the screen just won't survive a reload */ }
+  }
+  function readView() {
+    try {
+      var raw = localStorage.getItem(VIEW_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return o && o.type ? o : null;
+    } catch (e) { return null; }
+  }
+
   function renderStart() {
     clear(app);
+    forgetView();
     var nameInput = mk("input", { class: "input", type: "text", id: "in-name", placeholder: "مثال: زهرا محمدی", autocomplete: "off", maxlength: "60" });
     var clsInput = mk("input", { class: "input", type: "text", id: "in-class", placeholder: "مثال: دهم تجربی - الف", autocomplete: "off", maxlength: "60" });
     var errBox = mk("div", { class: "err", id: "err" });
@@ -641,6 +673,8 @@ h1,h2,h3,p{margin:0}
 
   function renderResult(rec, reason) {
     clear(app);
+    lastView = { type: "report", rec: rec, reason: reason };
+    rememberView();
     var msg = "";
     if (rec.correct === rec.total) msg = "همهٔ پاسخ‌ها درست بود. عالی!";
     else if (rec.correct >= Math.ceil(rec.total * 0.7)) msg = "نتیجهٔ خوبی گرفتی.";
@@ -735,6 +769,8 @@ h1,h2,h3,p{margin:0}
 
   function renderLocked(rec, triedCls, progress, why) {
     clear(app);
+    lastView = { type: "locked", rec: rec, why: why };
+    rememberView();
     var rows = [];
     if (rec) {
       rows.push(mk("div", { class: "kv" }, [mk("span", { text: "پاسخ صحیح" }), mk("b", { text: fa(rec.correct) + " از " + fa(rec.total) })]));
@@ -806,6 +842,17 @@ h1,h2,h3,p{margin:0}
       startTimer();
       renderExam();
       toast("آزمون نیمه‌تمام شما بازیابی شد.");
+      return;
+    }
+    // after a finished attempt the stored screen is put back, so a reload no longer
+    // drops the student on the start form of an already-used device
+    var v = canStore ? readView() : null;
+    if (v && v.type === "report" && v.rec) {
+      renderResult(v.rec, v.reason || "done");
+      return;
+    }
+    if (v && v.type === "locked") {
+      renderLocked(v.rec || null, [], null, v.why || "locked");
       return;
     }
     renderStart();
