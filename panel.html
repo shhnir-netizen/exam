@@ -197,6 +197,48 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
     <div class="row links" id="quick-links"></div>
   </div>
 
+  <!-- ۸) حذف فایل از سایت -->
+  <div class="card">
+    <h2><span class="num">۸</span> حذف فایل از سایت (گیت‌هاب)</h2>
+    <p class="sub">فایل‌های روی سایت را می‌بینی و هر کدام را خواستی پاک می‌کنی. هیچ فایلی واقعاً گم نمی‌شود: با یک دکمه برمی‌گردد.</p>
+    <table id="del-table">
+      <thead><tr><th>فایل</th><th>حجم</th><th>آخرین تغییر</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-soft btn-sm" id="btn-del-refresh" type="button">به‌روزرسانی فهرست</button>
+      <button class="btn btn-ghost btn-sm" id="btn-del-undo" type="button">برگرداندن آخرین حذف</button>
+      <span id="del-state" class="tiny"></span>
+    </div>
+    <div id="del-log"></div>
+    <div class="notice info" style="margin-top:10px">
+      <b>قبل از حذف بدان:</b>
+      <br>• حذف <code style="direction:ltr">index.html</code> یا <code style="direction:ltr">exam.html</code> یعنی <b>لینک آزمون بچه‌ها می‌میرد</b>.
+      <br>• فایل <code style="direction:ltr">panel.html</code> عمداً قابل حذف نیست (خودِ پنل است).
+      <br>• حذف فایل روی گیت‌هاب به نتیجه‌ها و کدهای دیتابیس <b>دست نمی‌زند</b>.
+      <br>• سایت گیت‌هاب تا یک دقیقه بعد فایل را برمی‌دارد.
+    </div>
+  </div>
+
+  <!-- ۹) فایل تنظیمات -->
+  <div class="card">
+    <h2><span class="num">۹</span> فایل تنظیمات (JSON) — بکاپ و پر شدن خودکار</h2>
+    <p class="sub">همهٔ چیزهایی که در بخش ۱ پر کردی (و آدرس‌های سایت) در یک فایل کوچک ذخیره می‌شود؛ روی هر کامپیوتری همان فایل را بدهی، پنل خودش پر می‌شود.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="btn-cfg-save" type="button">ذخیرهٔ فایل تنظیمات (JSON)</button>
+      <button class="btn btn-soft" id="btn-cfg-load" type="button">آوردن از فایل (پر شدن خودکار)</button>
+      <label class="tiny" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="chk-cfg-secret"> توکن گیت‌هاب و کلید دیتابیس هم داخل فایل باشد
+      </label>
+    </div>
+    <div id="cfg-state" class="tiny" style="margin-top:8px"></div>
+    <div class="notice info" style="margin-top:10px">
+      <b>دربارهٔ امنیت:</b> اگر تیک بالا را نزنی، فایل فقط نام کاربری، ریپازیتوری و آدرس‌ها را دارد و <b>هیچ رمزی در آن نیست</b> — برای نگه‌داشتن بی‌خطر است، ولی با آوردنش باید توکن و کلید دیتابیس را یک‌بار خودت بگذاری.
+      <br>اگر تیک را بزنی، فایل کامل می‌شود و پنل صد‌درصد خودکار پر می‌شود — این فایل را <b>به کسی نده و در گیت‌هاب نگذار</b>.
+      <br>فهرست دانش‌آموزان و نتیجه‌ها هیچ‌وقت داخل این فایل نمی‌آیند؛ برای آن‌ها «بکاپ کامل» در بخش ۲ است.
+    </div>
+  </div>
+
   <p class="tiny" style="text-align:center;margin-top:18px">
     توکن و کلیدها فقط در همین مرورگر ذخیره می‌شوند و به هیچ جای دیگری فرستاده نمی‌شوند —
     به‌جز گیت‌هاب و دیتابیس خودت.
@@ -847,6 +889,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
           }
           checkHealth();
           loadRemote();
+          refreshDelList(true);
         }).catch(function (e) {
           st.className = "tiny bad";
           st.textContent = "❌ آپلود نشد: " + e.message;
@@ -879,6 +922,269 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
       });
   }
 
+  /* ---------------- ۸) delete a file from the repo ---------------- */
+  var DEL_UNDO = null;     // { path, content(b64), message, at }
+
+  function ghListFiles() {
+    return fetch(ghApi("/contents/"), { headers: ghHeaders() })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        return r.text().then(function (t) {
+          if (r.status === 401) throw new Error("توکن نامعتبر است");
+          if (r.status === 404) throw new Error("ریپازیتوری پیدا نشد یا توکن دسترسی ندارد");
+          throw new Error("HTTP " + r.status + (t ? " — " + String(t).slice(0, 120) : ""));
+        });
+      });
+  }
+
+  function fileKind(name) {
+    if (/\.html?$/i.test(name)) return "صفحهٔ سایت";
+    if (/\.md$/i.test(name)) return "راهنما";
+    if (/\.txt$/i.test(name)) return "متن";
+    if (/\.sql$/i.test(name)) return "دستور دیتابیس";
+    if (/\.json$/i.test(name)) return "داده";
+    if (/\.(png|jpe?g|gif|svg|webp)$/i.test(name)) return "تصویر";
+    return "فایل";
+  }
+
+  function paintDelTable(list) {
+    var body = $("del-table").querySelector("tbody");
+    body.innerHTML = "";
+    if (!list.length) {
+      body.innerHTML = "<tr><td colspan='4' class='tiny'>فایلی روی سایت نیست.</td></tr>";
+      return;
+    }
+    list.slice().sort(function (a, b) {
+      var pa = /\.html?$/i.test(a.name) ? 0 : 1, pb = /\.html?$/i.test(b.name) ? 0 : 1;
+      return pa - pb || a.name.localeCompare(b.name);
+    }).forEach(function (f) {
+      var tr = document.createElement("tr");
+      var locked = f.name === CFG.paths.panel;
+      tr.innerHTML =
+        "<td style='direction:ltr;text-align:left;font-weight:700'>" + esc(f.name) +
+          "<div class='tiny' style='direction:rtl;text-align:right'>" + esc(fileKind(f.name)) + "</div></td>" +
+        "<td>" + fa(Math.max(1, Math.round((f.size || 0) / 1024))) + " کیلوبایت</td>" +
+        "<td class='tiny'>" + esc(String(f.date || "").slice(0, 16).replace("T", " ")) + "</td>" +
+        "<td>" + (locked
+          ? "<span class='tiny'>قابل حذف نیست (خودِ پنل)</span>"
+          : "<button class='btn btn-ghost btn-sm' type='button' data-del='" + esc(f.name) + "'>حذف</button>") + "</td>";
+      body.appendChild(tr);
+    });
+    body.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () { askDelete(b.getAttribute("data-del")); });
+    });
+  }
+
+  function askDelete(name) {
+    if (name === CFG.paths.panel) { toast("خودِ پنل را نمی‌شود از پنل حذف کرد."); return; }
+    var danger = /^(index|exam)\.html$/i.test(name);
+    var link = (siteBase() || "") + name;
+    var typed = prompt("فایل «" + name + "» از سایت حذف شود؟\n\n" +
+      (danger ? "⚠️ این فایل آزمون دانش‌آموزهاست؛ با حذفش لینک " + link + " دیگر باز نمی‌شود.\n\n" : "") +
+      "برای تأیید، اسم فایل را دقیقاً بنویس:", "");
+    if (typed === null) return;
+    if (String(typed).trim() !== name) { toast("اسم فایل درست نوشته نشد؛ چیزی حذف نشد."); return; }
+    var msg = prompt("پیام این حذف در تاریخچهٔ گیت‌هاب چه باشد؟", "حذف " + name);
+    if (msg === null) return;
+    doDelete(name, (msg || "").trim() || ("حذف " + name));
+  }
+
+  function doDelete(name, message) {
+    var st = $("del-state"), meta = null;
+    st.className = "tiny";
+    st.innerHTML = '<span class="spin"></span> در حال حذف…';
+    $("del-log").innerHTML = "";
+    fetch(ghApi("/contents/" + name), { headers: ghHeaders() })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        return r.text().then(function (t) {
+          throw new Error(r.status === 404 ? "این فایل روی سایت نیست" : ("HTTP " + r.status + (t ? " — " + String(t).slice(0, 120) : "")));
+        });
+      })
+      .then(function (j) {
+        if (!j || !j.sha) throw new Error("نسخهٔ فایل خوانده نشد");
+        meta = j;
+        // keep the bytes before deleting, so «برگرداندن» needs no network
+        return fetch(ghApi("/contents/" + name), { headers: ghHeaders({ "Accept": "application/vnd.github.raw" }) });
+      })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (text) {
+        DEL_UNDO = {
+          path: name, at: new Date(),
+          content: text ? b64FromArrayBuffer(new TextEncoder().encode(text).buffer) : "",
+          message: message
+        };
+        return fetch(ghApi("/contents/" + name), {
+          method: "DELETE",
+          headers: ghHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ message: message, sha: meta.sha })
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + (t ? " — " + String(t).slice(0, 140) : "")); });
+        st.className = "tiny ok";
+        st.textContent = "حذف شد.";
+        $("del-log").innerHTML = '<div class="notice ok">✅ فایل «' + esc(name) + '» از سایت حذف شد.' +
+          '<div class="tiny" style="margin-top:6px">تا یک دقیقهٔ دیگر از سایت برداشته می‌شود. اگر اشتباه بود، «برگرداندن آخرین حذف» را بزن.</div></div>';
+        toast("«" + name + "» حذف شد.");
+        refreshDelList(true);
+        checkHealth(true);
+      })
+      .catch(function (e) {
+        st.className = "tiny bad";
+        st.textContent = "حذف نشد: " + e.message;
+        $("del-log").innerHTML = '<div class="notice bad">❌ حذف نشد: ' + esc(e.message) +
+          '<br><span class="tiny">اگر «۴۰۳» است، توکن دسترسی «Contents: Read and write» ندارد.</span></div>';
+      });
+  }
+
+  function undoDelete() {
+    var u = DEL_UNDO, st = $("del-state");
+    if (!u) { toast("چیزی برای برگرداندن نیست."); return; }
+    if (!u.content) { toast("محتوای این فایل ذخیره نشده بود؛ از تاریخچهٔ گیت‌هاب برگردان."); return; }
+    st.className = "tiny";
+    st.innerHTML = '<span class="spin"></span> در حال برگرداندن…';
+    fetch(ghApi("/contents/" + u.path), {
+      method: "PUT",
+      headers: ghHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ message: "برگرداندن " + u.path + " (حذف اشتباه)", content: u.content })
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + (t ? " — " + String(t).slice(0, 140) : "")); });
+      st.className = "tiny ok";
+      st.textContent = "برگردانده شد.";
+      $("del-log").innerHTML = '<div class="notice ok">✅ فایل «' + esc(u.path) + '» برگردانده شد.</div>';
+      toast("«" + u.path + "» برگشت.");
+      DEL_UNDO = null;
+      refreshDelList(true);
+      checkHealth(true);
+    }).catch(function (e) {
+      st.className = "tiny bad";
+      st.textContent = "برنگشت: " + e.message;
+      $("del-log").innerHTML = '<div class="notice bad">❌ برنگشت: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function refreshDelList(quiet) {
+    var st = $("del-state");
+    if (!CFG.ghToken) {
+      $("del-table").querySelector("tbody").innerHTML =
+        "<tr><td colspan='4' class='tiny'>برای دیدن و حذف فایل‌ها، اول در بخش ۱ توکن گیت‌هاب را بگذار.</td></tr>";
+      return;
+    }
+    if (!quiet) st.innerHTML = '<span class="spin"></span> در حال خواندن فهرست سایت…';
+    ghListFiles().then(function (list) {
+      var files = (Array.isArray(list) ? list : []).filter(function (x) { return x && x.type === "file"; })
+        .map(function (x) {
+          return { name: x.name, size: x.size, date: (x.commit && x.commit.author && x.commit.author.date) || "" };
+        });
+      paintDelTable(files);
+      // do not wipe a just-shown result («حذف شد» / «برگردانده شد») with the counter
+      if (!quiet || !st.textContent.trim()) {
+        st.className = "tiny";
+        st.textContent = files.length ? fa(files.length) + " فایل روی سایت." : "فایلی روی سایت نیست.";
+      }
+    }).catch(function (e) {
+      st.className = "tiny bad";
+      st.textContent = "فهرست خوانده نشد: " + e.message;
+    });
+  }
+
+  /* ---------------- ۹) settings file (JSON backup + auto-fill) ---------------- */
+  var CFG_KIND = "exam-hub-panel-settings";
+
+  function cfgFileObject(withSecrets) {
+    var o = {
+      kind: CFG_KIND,
+      version: 1,
+      savedAt: new Date().toISOString(),
+      ghOwner: CFG.ghOwner || "",
+      ghRepo: CFG.ghRepo || "",
+      ghToken: withSecrets ? (CFG.ghToken || "") : "",
+      dbUrl: CFG.dbUrl || "",
+      dbKey: withSecrets ? (CFG.dbKey || "") : "",
+      paths: {
+        builder: CFG.paths.builder, dashboard: CFG.paths.dashboard,
+        panel: CFG.paths.panel, exam: CFG.paths.exam
+      },
+      site: siteBase(),
+      secretsInside: !!withSecrets
+    };
+    return o;
+  }
+
+  function saveCfgFile() {
+    var withSecrets = $("chk-cfg-secret").checked;
+    if (withSecrets) {
+      var sure = confirm("فایل کامل شامل توکن گیت‌هاب و کلید دیتابیس می‌شود.\nهر کسی این فایل را داشته باشد می‌تواند فایل‌های سایت را عوض کند.\n\nفایل کامل ساخته شود؟");
+      if (!sure) return;
+    }
+    var o = cfgFileObject(withSecrets);
+    var name = "تنظیمات-پنل" + (o.ghOwner ? "-" + o.ghOwner : "") + ".json";
+    download(new Blob([JSON.stringify(o, null, 2)], { type: "application/json" }), name);
+    $("cfg-state").className = "tiny ok";
+    $("cfg-state").textContent = withSecrets
+      ? "✅ فایل کامل ذخیره شد. جای امن نگهش دار."
+      : "✅ فایل ذخیره شد (بدون رمز).";
+  }
+
+  function applyCfgObject(o) {
+    if (!o || o.kind !== CFG_KIND) throw new Error("این فایل، فایل تنظیمات پنل نیست.");
+    var applied = [], missing = [];
+    if (typeof o.ghOwner === "string") CFG.ghOwner = o.ghOwner.trim();
+    if (typeof o.ghRepo === "string") CFG.ghRepo = o.ghRepo.trim();
+    if (o.ghToken) { CFG.ghToken = String(o.ghToken).trim(); applied.push("توکن گیت‌هاب"); } else missing.push("توکن گیت‌هاب");
+    if (typeof o.dbUrl === "string") CFG.dbUrl = o.dbUrl.trim();
+    if (o.dbKey) { CFG.dbKey = String(o.dbKey).trim(); applied.push("کلید دیتابیس"); } else missing.push("کلید دیتابیس");
+    if (o.paths && typeof o.paths === "object") {
+      ["builder", "dashboard", "panel", "exam"].forEach(function (k) {
+        if (o.paths[k]) CFG.paths[k] = String(o.paths[k]);
+      });
+    }
+    save();
+    paintCfg();
+    paintQuickLinks();
+    refreshStats();
+    refreshDelList(true);
+    if (CFG.ghToken) { testGithub(); loadRemote(); }
+    testDb().then(checkSqlState);
+    return { applied: applied, missing: missing, savedAt: o.savedAt || "" };
+  }
+
+  function loadCfgFile() {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      var st = $("cfg-state");
+      st.className = "tiny";
+      st.innerHTML = '<span class="spin"></span> در حال خواندن فایل…';
+      var rd = new FileReader();
+      rd.onload = function () {
+        var o = null;
+        try { o = JSON.parse(String(rd.result || "")); } catch (e) { o = null; }
+        if (!o) {
+          st.className = "tiny bad";
+          st.textContent = "❌ این فایل JSON سالم نیست.";
+          return;
+        }
+        try {
+          var res = applyCfgObject(o);
+          st.className = "tiny ok";
+          st.innerHTML = "✅ پنل پر شد." +
+            (res.missing.length ? "<br><span style='color:#7c4a03'>این‌ها در فایل نبود و باید خودت بگذاری: " + esc(res.missing.join(" ، ")) + "</span>" : "") +
+            (res.savedAt ? "<br><span class='tiny'>تاریخ فایل: " + esc(String(res.savedAt).slice(0, 16).replace("T", " ")) + "</span>" : "");
+          toast("تنظیمات از فایل خوانده شد.");
+        } catch (e) {
+          st.className = "tiny bad";
+          st.textContent = "❌ " + e.message;
+        }
+      };
+      rd.readAsText(file);
+    };
+    inp.click();
+  }
+
   /* ---------------- boot ---------------- */
   document.addEventListener("DOMContentLoaded", function () {
     load();
@@ -887,6 +1193,11 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
     paintQuickLinks();
     $("sql-install-text").textContent = installSql();
     $("sql-full").textContent = fullSql();
+    $("btn-cfg-save").addEventListener("click", saveCfgFile);
+    $("btn-cfg-load").addEventListener("click", loadCfgFile);
+    $("btn-del-refresh").addEventListener("click", function () { refreshDelList(false); });
+    $("btn-del-undo").addEventListener("click", undoDelete);
+    refreshDelList(true);
     if (CFG.ghToken) { testGithub(); loadRemote(); }
     if (CFG.dbUrl) { refreshStats(); checkSqlState(); }
 
@@ -956,5 +1267,5 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
   });
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a640b3de1badc8ad',t:'MTc5NjI4MTMxMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a640b3de1badc8ad',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
